@@ -190,6 +190,11 @@ static rss_file *_get_rss(channel *c, void *user_data, channel_callback cb,
   return f;
 }
 
+/* Return values for _do_download(). */
+#define DOWNLOAD_OK          0
+#define DOWNLOAD_FAILED      1
+#define DOWNLOAD_FILE_EXISTS 2
+
 static int _do_download(channel *c, channel_info *channel_info, rss_item *item,
                         void *user_data, channel_callback cb, int resume,
                         int debug, int show_progress_bar)
@@ -226,12 +231,15 @@ static int _do_download(channel *c, channel_info *channel_info, rss_item *item,
       else
         resume_from = 0;
     } else {
-      /* File exists but user does not allow us to append so we have to
-         abort. */
-      g_fprintf(stderr, "Enclosure file %s already exists.\n",
+      /* File exists but user does not allow us to append. This usually
+         means the feed has changed the enclosure's URL (e.g. a new tracking
+         redirect) while the filename stayed the same. Let the caller decide
+         what to do. */
+      g_fprintf(stderr,
+                "Enclosure file %s already exists; skipping download.\n",
                 enclosure_full_filename);
       g_free(enclosure_full_filename);
-      return 1;
+      return DOWNLOAD_FILE_EXISTS;
     }
   } else
     /* By letting the offset be 0 we will write in non-append mode. */
@@ -325,7 +333,12 @@ int channel_update(channel *c, void *user_data, channel_callback cb,
                 _do_download(c, &(f->channel_info), item, user_data, cb, resume,
                              debug, show_progress_bar);
 
-          if (download_failed)
+          if (download_failed == DOWNLOAD_FILE_EXISTS) {
+            /* The file is already on disk under a different URL. Treat the
+               enclosure as downloaded (so we don't trip over it on every
+               run) and carry on with the rest of the feed. */
+            download_failed = DOWNLOAD_OK;
+          } else if (download_failed)
             break;
 
           if (!no_mark_read) {
