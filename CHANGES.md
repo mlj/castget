@@ -4,6 +4,8 @@ https://github.com/mlj/castget/commits/master for a details.
 Version 3.0.0 (TBD):
 
   * Update autotools configuration (autoconf 2.72 and automake 1.16).
+  * Skip enclosures whose file already exists and mark them as downloaded
+    instead of aborting the update of the channel (issue #45)
 
 Version 2.0.1 (2019-10-26):
 

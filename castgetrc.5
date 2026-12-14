@@ -102,7 +102,7 @@ Filename patterns can contain patterns on the form \fB%(parameter)\fR, which are
 Anything that is not a pattern is as a literal that will be reproduced verbatim (subject to some sanity checking)\. The complete pathname of a download is determined by concatenating the channel\'s spool directory with the filename\.
 .
 .P
-Note that \fBcastget\fR will refuse to overwrite files that already exist except when it is invoked with the \fB\-r\fR option to resume downloads\. Some RSS feeds reuse the same filename for all enclosures\. In such cases the \fB\-r\fR option will corrupt existing downloads unless you use filename patterns to construct unique filenames\.
+Note that \fBcastget\fR will refuse to overwrite files that already exist except when it is invoked with the \fB\-r\fR option to resume downloads\. Instead, it prints a warning, skips the enclosure and marks it as downloaded\. This typically happens when a feed changes the URL of an enclosure that has already been downloaded\. Some RSS feeds reuse the same filename for all enclosures\. In such cases new enclosures will be skipped, and the \fB\-r\fR option will corrupt existing downloads, unless you use filename patterns to construct unique filenames\.
 .
 .P
 The following patterns take information from the \fBitem\fR element or the enclosure in the RSS feed:
